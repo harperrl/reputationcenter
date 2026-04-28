@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: PR Dashboard API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: clients
+    description: Client operations
+  - name: trackers
+    description: Mention tracker operations
+  - name: mentions
+    description: Media mention operations
+  - name: reviews
+    description: Review operations
+  - name: social
+    description: Social media mention operations
+  - name: analytics
+    description: Analytics and summary operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,512 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /clients:
+    get:
+      operationId: listClients
+      tags: [clients]
+      summary: List all clients for the current user
+      responses:
+        "200":
+          description: List of clients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Client"
+    post:
+      operationId: createClient
+      tags: [clients]
+      summary: Create a new client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClientBody"
+      responses:
+        "201":
+          description: Created client
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+
+  /clients/{clientId}:
+    get:
+      operationId: getClient
+      tags: [clients]
+      summary: Get a single client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Client
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+    put:
+      operationId: updateClient
+      tags: [clients]
+      summary: Update a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateClientBody"
+      responses:
+        "200":
+          description: Updated client
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+    delete:
+      operationId: deleteClient
+      tags: [clients]
+      summary: Delete a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /clients/{clientId}/trackers:
+    get:
+      operationId: listTrackers
+      tags: [trackers]
+      summary: List trackers for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of trackers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tracker"
+    post:
+      operationId: createTracker
+      tags: [trackers]
+      summary: Create a tracker for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTrackerBody"
+      responses:
+        "201":
+          description: Created tracker
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tracker"
+
+  /trackers/{trackerId}:
+    put:
+      operationId: updateTracker
+      tags: [trackers]
+      summary: Update a tracker
+      parameters:
+        - name: trackerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTrackerBody"
+      responses:
+        "200":
+          description: Updated tracker
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tracker"
+    delete:
+      operationId: deleteTracker
+      tags: [trackers]
+      summary: Delete a tracker
+      parameters:
+        - name: trackerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /clients/{clientId}/mentions:
+    get:
+      operationId: listMentions
+      tags: [mentions]
+      summary: List media mentions for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: sentiment
+          in: query
+          schema:
+            type: string
+            enum: [positive, neutral, negative]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of mentions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Mention"
+
+  /mentions:
+    post:
+      operationId: createMention
+      tags: [mentions]
+      summary: Add a media mention
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMentionBody"
+      responses:
+        "201":
+          description: Created mention
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Mention"
+
+  /mentions/{mentionId}:
+    delete:
+      operationId: deleteMention
+      tags: [mentions]
+      summary: Delete a mention
+      parameters:
+        - name: mentionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /clients/{clientId}/reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List reviews for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: platform
+          in: query
+          schema:
+            type: string
+        - name: minRating
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+  /reviews:
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Add a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewBody"
+      responses:
+        "201":
+          description: Created review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/{reviewId}:
+    delete:
+      operationId: deleteReview
+      tags: [reviews]
+      summary: Delete a review
+      parameters:
+        - name: reviewId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /clients/{clientId}/social-mentions:
+    get:
+      operationId: listSocialMentions
+      tags: [social]
+      summary: List social mentions for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: platform
+          in: query
+          schema:
+            type: string
+        - name: sentiment
+          in: query
+          schema:
+            type: string
+            enum: [positive, neutral, negative]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of social mentions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SocialMention"
+
+  /social-mentions:
+    post:
+      operationId: createSocialMention
+      tags: [social]
+      summary: Add a social mention
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSocialMentionBody"
+      responses:
+        "201":
+          description: Created social mention
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SocialMention"
+
+  /social-mentions/{socialMentionId}:
+    delete:
+      operationId: deleteSocialMention
+      tags: [social]
+      summary: Delete a social mention
+      parameters:
+        - name: socialMentionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /clients/{clientId}/summary:
+    get:
+      operationId: getClientSummary
+      tags: [analytics]
+      summary: Get dashboard summary stats for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Client summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientSummary"
+
+  /clients/{clientId}/sentiment-trend:
+    get:
+      operationId: getSentimentTrend
+      tags: [analytics]
+      summary: Get sentiment trend over time for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Sentiment trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SentimentTrendPoint"
+
+  /clients/{clientId}/top-sources:
+    get:
+      operationId: getTopSources
+      tags: [analytics]
+      summary: Get top media sources for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Top sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopSource"
+
+  /clients/{clientId}/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [analytics]
+      summary: Get recent activity feed (mentions, reviews, social) for a client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 15
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/overview:
+    get:
+      operationId: getDashboardOverview
+      tags: [analytics]
+      summary: Get overview stats across all clients for the current user
+      responses:
+        "200":
+          description: Dashboard overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardOverview"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +548,388 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Client:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        name:
+          type: string
+        industry:
+          type: string
+        website:
+          type: string
+          nullable: true
+        logoUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, userId, name, industry, createdAt]
+
+    CreateClientBody:
+      type: object
+      properties:
+        name:
+          type: string
+        industry:
+          type: string
+        website:
+          type: string
+          nullable: true
+        logoUrl:
+          type: string
+          nullable: true
+      required: [name, industry]
+
+    UpdateClientBody:
+      type: object
+      properties:
+        name:
+          type: string
+        industry:
+          type: string
+        website:
+          type: string
+          nullable: true
+        logoUrl:
+          type: string
+          nullable: true
+
+    Tracker:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientId:
+          type: integer
+        term:
+          type: string
+        type:
+          type: string
+          enum: [keyword, phrase, brand, product, person]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, clientId, term, type, isActive, createdAt]
+
+    CreateTrackerBody:
+      type: object
+      properties:
+        term:
+          type: string
+        type:
+          type: string
+          enum: [keyword, phrase, brand, product, person]
+        isActive:
+          type: boolean
+          default: true
+      required: [term, type]
+
+    UpdateTrackerBody:
+      type: object
+      properties:
+        term:
+          type: string
+        type:
+          type: string
+          enum: [keyword, phrase, brand, product, person]
+        isActive:
+          type: boolean
+
+    Mention:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientId:
+          type: integer
+        trackerId:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        url:
+          type: string
+        source:
+          type: string
+        excerpt:
+          type: string
+          nullable: true
+        sentiment:
+          type: string
+          enum: [positive, neutral, negative]
+        sentimentScore:
+          type: number
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, clientId, title, url, source, sentiment, publishedAt, createdAt]
+
+    CreateMentionBody:
+      type: object
+      properties:
+        clientId:
+          type: integer
+        trackerId:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        url:
+          type: string
+        source:
+          type: string
+        excerpt:
+          type: string
+          nullable: true
+        sentiment:
+          type: string
+          enum: [positive, neutral, negative]
+        sentimentScore:
+          type: number
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+      required: [clientId, title, url, source, sentiment, publishedAt]
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientId:
+          type: integer
+        platform:
+          type: string
+        rating:
+          type: integer
+        author:
+          type: string
+          nullable: true
+        content:
+          type: string
+        sentiment:
+          type: string
+          enum: [positive, neutral, negative]
+        url:
+          type: string
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, clientId, platform, rating, content, sentiment, publishedAt, createdAt]
+
+    CreateReviewBody:
+      type: object
+      properties:
+        clientId:
+          type: integer
+        platform:
+          type: string
+        rating:
+          type: integer
+        author:
+          type: string
+          nullable: true
+        content:
+          type: string
+        sentiment:
+          type: string
+          enum: [positive, neutral, negative]
+        url:
+          type: string
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+      required: [clientId, platform, rating, content, sentiment, publishedAt]
+
+    SocialMention:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientId:
+          type: integer
+        platform:
+          type: string
+          enum: [twitter, instagram, facebook, linkedin, tiktok, youtube, reddit, other]
+        username:
+          type: string
+        content:
+          type: string
+        url:
+          type: string
+          nullable: true
+        sentiment:
+          type: string
+          enum: [positive, neutral, negative]
+        engagement:
+          type: integer
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, clientId, platform, username, content, sentiment, publishedAt, createdAt]
+
+    CreateSocialMentionBody:
+      type: object
+      properties:
+        clientId:
+          type: integer
+        platform:
+          type: string
+          enum: [twitter, instagram, facebook, linkedin, tiktok, youtube, reddit, other]
+        username:
+          type: string
+        content:
+          type: string
+        url:
+          type: string
+          nullable: true
+        sentiment:
+          type: string
+          enum: [positive, neutral, negative]
+        engagement:
+          type: integer
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+      required: [clientId, platform, username, content, sentiment, publishedAt]
+
+    ClientSummary:
+      type: object
+      properties:
+        clientId:
+          type: integer
+        totalMentions:
+          type: integer
+        positiveMentions:
+          type: integer
+        neutralMentions:
+          type: integer
+        negativeMentions:
+          type: integer
+        averageReviewRating:
+          type: number
+          nullable: true
+        totalReviews:
+          type: integer
+        totalSocialMentions:
+          type: integer
+        sentimentScore:
+          type: number
+        activeTrackers:
+          type: integer
+        mentionsTrend:
+          type: number
+          description: Percentage change from previous period
+        reviewsTrend:
+          type: number
+          description: Percentage change from previous period
+      required: [clientId, totalMentions, positiveMentions, neutralMentions, negativeMentions, totalReviews, totalSocialMentions, sentimentScore, activeTrackers, mentionsTrend, reviewsTrend]
+
+    SentimentTrendPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        positive:
+          type: integer
+        neutral:
+          type: integer
+        negative:
+          type: integer
+        total:
+          type: integer
+      required: [date, positive, neutral, negative, total]
+
+    TopSource:
+      type: object
+      properties:
+        source:
+          type: string
+        count:
+          type: integer
+        positiveCount:
+          type: integer
+        negativeCount:
+          type: integer
+        neutralCount:
+          type: integer
+      required: [source, count, positiveCount, negativeCount, neutralCount]
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [mention, review, social]
+        sentiment:
+          type: string
+          enum: [positive, neutral, negative]
+        title:
+          type: string
+        source:
+          type: string
+        url:
+          type: string
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+      required: [id, type, sentiment, title, source, publishedAt]
+
+    DashboardOverview:
+      type: object
+      properties:
+        totalClients:
+          type: integer
+        totalMentionsThisMonth:
+          type: integer
+        totalReviewsThisMonth:
+          type: integer
+        totalSocialThisMonth:
+          type: integer
+        overallSentimentScore:
+          type: number
+        clientBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId:
+                type: integer
+              clientName:
+                type: string
+              mentionCount:
+                type: integer
+              sentimentScore:
+                type: number
+              averageRating:
+                type: number
+                nullable: true
+            required: [clientId, clientName, mentionCount, sentimentScore]
+      required: [totalClients, totalMentionsThisMonth, totalReviewsThisMonth, totalSocialThisMonth, overallSentimentScore, clientBreakdown]

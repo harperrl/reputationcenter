@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "PR Dashboard"
+version = "1.0.0"
+id = "artifacts/pr-dashboard"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24754
+
+[services.development]
+run = "pnpm --filter @workspace/pr-dashboard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/pr-dashboard", "run", "build" ]
+publicDir = "artifacts/pr-dashboard/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24754"
+BASE_PATH = "/"

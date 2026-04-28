@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" fill="none">
+  <rect x="0" y="0" width="240" height="60" fill="transparent"/>
+  <path d="M16 15h12c5.523 0 10 4.477 10 10s-4.477 10-10 10h-4v10h-8V15zm8 12c1.105 0 2-.895 2-2s-.895-2-2-2h-4v4h4z" fill="#0f172a"/>
+  <path d="M46 15h12c5.523 0 10 4.477 10 10 0 3.866-2.196 7.22-5.462 8.889L69.5 45h-9l-5.632-10h-1.368v10h-8V15zm8 12c1.105 0 2-.895 2-2s-.895-2-2-2h-4v4h4z" fill="#0f172a"/>
+  <circle cx="85" cy="30" r="4" fill="#3b82f6"/>
+  <text x="100" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="24" fill="#0f172a" letter-spacing="-0.5">MediaCenter</text>
+</svg>

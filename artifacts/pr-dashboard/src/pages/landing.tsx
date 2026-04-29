@@ -19,7 +19,7 @@ export default function LandingPage() {
               <span className="text-primary">your brand is covered.</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              MediaCenter is your exclusive window into the work Blue Bridge PR does for you — media mentions, review monitoring, social coverage, and sentiment analysis, all in real time.
+              Reputation Center is your exclusive window into the work Blue Bridge PR does for you — media mentions, review monitoring, social coverage, and sentiment analysis, all in real time.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
               <Link href="/sign-up">

@@ -241,6 +241,8 @@ export default function ClientDetailPage() {
   const topSources = useGetTopSources(clientId, undefined, { query: { enabled: !!clientId, queryKey: getGetTopSourcesQueryKey(clientId) } });
   const recentActivity = useGetRecentActivity(clientId, undefined, { query: { enabled: !!clientId, queryKey: getGetRecentActivityQueryKey(clientId) } });
   const mentions = useListMentions(clientId, undefined, { query: { enabled: !!clientId, queryKey: getListMentionsQueryKey(clientId) } });
+  const competitors = useListMentions(clientId, { trackerType: "competitor" }, { query: { enabled: !!clientId, queryKey: [...getListMentionsQueryKey(clientId), "competitor"] } });
+  const industryNews = useListMentions(clientId, { trackerType: "industry_news" }, { query: { enabled: !!clientId, queryKey: [...getListMentionsQueryKey(clientId), "industry_news"] } });
   const reviews = useListReviews(clientId, undefined, { query: { enabled: !!clientId, queryKey: getListReviewsQueryKey(clientId) } });
   const socialMentions = useListSocialMentions(clientId, undefined, { query: { enabled: !!clientId, queryKey: getListSocialMentionsQueryKey(clientId) } });
 
@@ -358,11 +360,13 @@ export default function ClientDetailPage() {
 
         {/* Main content tabs */}
         <Tabs defaultValue="activity">
-          <TabsList className="mb-2">
+          <TabsList className="mb-2 flex-wrap h-auto gap-1">
             <TabsTrigger value="activity">Recent Activity</TabsTrigger>
             <TabsTrigger value="mentions">Mentions ({mentions.data?.length ?? 0})</TabsTrigger>
             <TabsTrigger value="reviews">Reviews ({reviews.data?.length ?? 0})</TabsTrigger>
             <TabsTrigger value="social">Social ({socialMentions.data?.length ?? 0})</TabsTrigger>
+            <TabsTrigger value="competitors">Competitors ({competitors.data?.length ?? 0})</TabsTrigger>
+            <TabsTrigger value="industry_news">Industry News ({industryNews.data?.length ?? 0})</TabsTrigger>
           </TabsList>
 
           <TabsContent value="activity">
@@ -512,6 +516,89 @@ export default function ClientDetailPage() {
                           <span className="text-xs text-muted-foreground">{s.publishedAt ? format(new Date(s.publishedAt), "MMM d, yyyy") : ""}</span>
                           {s.engagement != null && <span className="text-xs text-muted-foreground">{s.engagement.toLocaleString()} engagements</span>}
                           {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline flex items-center gap-0.5">View post <ExternalLink className="w-2.5 h-2.5" /></a>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="competitors">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-3">
+                <CardTitle className="text-base font-semibold">Competitor Coverage</CardTitle>
+                <AddMentionDialog clientId={clientId} />
+              </CardHeader>
+              <CardContent className="pt-0">
+                {(competitors.data ?? []).length === 0 ? (
+                  <div className="py-12 text-center text-muted-foreground text-sm space-y-2">
+                    <p>No competitor mentions yet.</p>
+                    <p className="text-xs">Add a <span className="font-medium text-foreground">Competitor</span> tracker on the Trackers page, then log mentions linked to it here.</p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border">
+                    {(competitors.data ?? []).map(m => (
+                      <div key={m.id} className="flex items-start gap-3 py-3 group">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm font-medium">{m.title}</p>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <SentimentBadge sentiment={m.sentiment} />
+                              <Button size="icon" variant="ghost" className="w-6 h-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
+                                onClick={() => deleteMention.mutate({ mentionId: m.id })}>
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <Badge variant="outline" className="text-xs">{m.source}</Badge>
+                            <span className="text-xs text-muted-foreground">{m.publishedAt ? format(new Date(m.publishedAt), "MMM d, yyyy") : ""}</span>
+                            {m.url && <a href={m.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline flex items-center gap-0.5">View article <ExternalLink className="w-2.5 h-2.5" /></a>}
+                          </div>
+                          {m.excerpt && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{m.excerpt}</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="industry_news">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-3">
+                <CardTitle className="text-base font-semibold">Industry News</CardTitle>
+                <AddMentionDialog clientId={clientId} />
+              </CardHeader>
+              <CardContent className="pt-0">
+                {(industryNews.data ?? []).length === 0 ? (
+                  <div className="py-12 text-center text-muted-foreground text-sm space-y-2">
+                    <p>No industry news tracked yet.</p>
+                    <p className="text-xs">Add an <span className="font-medium text-foreground">Industry News</span> tracker on the Trackers page, then log articles linked to it here.</p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border">
+                    {(industryNews.data ?? []).map(m => (
+                      <div key={m.id} className="flex items-start gap-3 py-3 group">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm font-medium">{m.title}</p>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <SentimentBadge sentiment={m.sentiment} />
+                              <Button size="icon" variant="ghost" className="w-6 h-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
+                                onClick={() => deleteMention.mutate({ mentionId: m.id })}>
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <Badge variant="outline" className="text-xs">{m.source}</Badge>
+                            <span className="text-xs text-muted-foreground">{m.publishedAt ? format(new Date(m.publishedAt), "MMM d, yyyy") : ""}</span>
+                            {m.url && <a href={m.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline flex items-center gap-0.5">View article <ExternalLink className="w-2.5 h-2.5" /></a>}
+                          </div>
+                          {m.excerpt && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{m.excerpt}</p>}
                         </div>
                       </div>
                     ))}

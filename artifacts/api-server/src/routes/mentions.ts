@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { getAuth } from "@clerk/express";
-import { db, mentionsTable, clientsTable } from "@workspace/db";
+import { db, mentionsTable, clientsTable, trackersTable } from "@workspace/db";
 import { eq, and, ilike, desc } from "drizzle-orm";
 import { CreateMentionBody } from "@workspace/api-zod";
 
@@ -23,12 +23,34 @@ router.get("/clients/:clientId/mentions", async (req, res) => {
     res.status(403).json({ error: "Forbidden" }); return;
   }
 
-  const { sentiment, search, limit = "20", offset = "0" } = req.query as {
+  const { sentiment, search, trackerType, limit = "50", offset = "0" } = req.query as {
     sentiment?: string;
     search?: string;
+    trackerType?: string;
     limit?: string;
     offset?: string;
   };
+
+  if (trackerType) {
+    const mentions = await db
+      .select({ mention: mentionsTable })
+      .from(mentionsTable)
+      .innerJoin(trackersTable, eq(mentionsTable.trackerId, trackersTable.id))
+      .where(
+        and(
+          eq(mentionsTable.clientId, clientId),
+          eq(trackersTable.type, trackerType as typeof trackersTable.type._.data),
+          sentiment ? eq(mentionsTable.sentiment, sentiment as "positive" | "neutral" | "negative") : undefined,
+          search ? ilike(mentionsTable.title, `%${search}%`) : undefined,
+        )
+      )
+      .orderBy(desc(mentionsTable.publishedAt))
+      .limit(parseInt(limit))
+      .offset(parseInt(offset));
+
+    res.json(mentions.map((r) => r.mention));
+    return;
+  }
 
   const conditions = [eq(mentionsTable.clientId, clientId)];
   if (sentiment) {

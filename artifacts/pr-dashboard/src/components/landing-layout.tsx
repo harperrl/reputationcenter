@@ -9,7 +9,7 @@ export function LandingLayout({ children }: { children: React.ReactNode }) {
         <div className="container h-full mx-auto px-4 md:px-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight text-primary">
             <BarChart3 className="w-6 h-6" />
-            <span>MediaCenter</span>
+            <span>Reputation Center</span>
           </Link>
           <nav className="flex items-center gap-4">
             <Link href="/sign-in" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
@@ -31,7 +31,7 @@ export function LandingLayout({ children }: { children: React.ReactNode }) {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2 font-bold text-lg text-primary">
               <BarChart3 className="w-5 h-5" />
-              <span>MediaCenter</span>
+              <span>Reputation Center</span>
             </div>
             <p className="text-sm text-muted-foreground">
               A client portal by <span className="font-semibold text-foreground">Blue Bridge PR</span> &mdash; © {new Date().getFullYear()} All rights reserved.

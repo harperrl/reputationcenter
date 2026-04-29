@@ -41,6 +41,8 @@ export const TrackerType = {
   brand: "brand",
   product: "product",
   person: "person",
+  competitor: "competitor",
+  industry_news: "industry_news",
 } as const;
 
 export interface Tracker {
@@ -61,6 +63,8 @@ export const CreateTrackerBodyType = {
   brand: "brand",
   product: "product",
   person: "person",
+  competitor: "competitor",
+  industry_news: "industry_news",
 } as const;
 
 export interface CreateTrackerBody {
@@ -78,6 +82,8 @@ export const UpdateTrackerBodyType = {
   brand: "brand",
   product: "product",
   person: "person",
+  competitor: "competitor",
+  industry_news: "industry_news",
 } as const;
 
 export interface UpdateTrackerBody {
@@ -323,6 +329,7 @@ export interface DashboardOverview {
 export type ListMentionsParams = {
   sentiment?: ListMentionsSentiment;
   search?: string;
+  trackerType?: ListMentionsTrackerType;
   limit?: number;
   offset?: number;
 };
@@ -334,6 +341,19 @@ export const ListMentionsSentiment = {
   positive: "positive",
   neutral: "neutral",
   negative: "negative",
+} as const;
+
+export type ListMentionsTrackerType =
+  (typeof ListMentionsTrackerType)[keyof typeof ListMentionsTrackerType];
+
+export const ListMentionsTrackerType = {
+  keyword: "keyword",
+  phrase: "phrase",
+  brand: "brand",
+  product: "product",
+  person: "person",
+  competitor: "competitor",
+  industry_news: "industry_news",
 } as const;
 
 export type ListReviewsParams = {

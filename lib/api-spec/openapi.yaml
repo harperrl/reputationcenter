@@ -225,6 +225,11 @@ paths:
           in: query
           schema:
             type: string
+        - name: trackerType
+          in: query
+          schema:
+            type: string
+            enum: [keyword, phrase, brand, product, person, competitor, industry_news]
         - name: limit
           in: query
           schema:
@@ -612,7 +617,7 @@ components:
           type: string
         type:
           type: string
-          enum: [keyword, phrase, brand, product, person]
+          enum: [keyword, phrase, brand, product, person, competitor, industry_news]
         isActive:
           type: boolean
         createdAt:
@@ -627,7 +632,7 @@ components:
           type: string
         type:
           type: string
-          enum: [keyword, phrase, brand, product, person]
+          enum: [keyword, phrase, brand, product, person, competitor, industry_news]
         isActive:
           type: boolean
           default: true
@@ -640,7 +645,7 @@ components:
           type: string
         type:
           type: string
-          enum: [keyword, phrase, brand, product, person]
+          enum: [keyword, phrase, brand, product, person, competitor, industry_news]
         isActive:
           type: boolean
 

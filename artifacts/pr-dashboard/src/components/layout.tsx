@@ -29,7 +29,7 @@ export function DashboardLayout({ children }: LayoutProps) {
         <div className="h-16 flex items-center px-6 border-b border-border">
           <Link href="/dashboard" className="flex items-center gap-2 font-bold text-xl tracking-tight text-primary">
             <BarChart3 className="w-6 h-6" />
-            <span>MediaCenter</span>
+            <span>Reputation Center</span>
           </Link>
         </div>
         

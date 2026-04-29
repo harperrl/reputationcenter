@@ -6,7 +6,7 @@ export const trackersTable = pgTable("trackers", {
   id: serial("id").primaryKey(),
   clientId: integer("client_id").notNull(),
   term: text("term").notNull(),
-  type: text("type", { enum: ["keyword", "phrase", "brand", "product", "person"] }).notNull(),
+  type: text("type", { enum: ["keyword", "phrase", "brand", "product", "person", "competitor", "industry_news"] }).notNull(),
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

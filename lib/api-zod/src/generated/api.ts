@@ -97,7 +97,15 @@ export const ListTrackersResponseItem = zod.object({
   id: zod.number(),
   clientId: zod.number(),
   term: zod.string(),
-  type: zod.enum(["keyword", "phrase", "brand", "product", "person"]),
+  type: zod.enum([
+    "keyword",
+    "phrase",
+    "brand",
+    "product",
+    "person",
+    "competitor",
+    "industry_news",
+  ]),
   isActive: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
@@ -114,7 +122,15 @@ export const createTrackerBodyIsActiveDefault = true;
 
 export const CreateTrackerBody = zod.object({
   term: zod.string(),
-  type: zod.enum(["keyword", "phrase", "brand", "product", "person"]),
+  type: zod.enum([
+    "keyword",
+    "phrase",
+    "brand",
+    "product",
+    "person",
+    "competitor",
+    "industry_news",
+  ]),
   isActive: zod.boolean().default(createTrackerBodyIsActiveDefault),
 });
 
@@ -128,7 +144,15 @@ export const UpdateTrackerParams = zod.object({
 export const UpdateTrackerBody = zod.object({
   term: zod.string().optional(),
   type: zod
-    .enum(["keyword", "phrase", "brand", "product", "person"])
+    .enum([
+      "keyword",
+      "phrase",
+      "brand",
+      "product",
+      "person",
+      "competitor",
+      "industry_news",
+    ])
     .optional(),
   isActive: zod.boolean().optional(),
 });
@@ -137,7 +161,15 @@ export const UpdateTrackerResponse = zod.object({
   id: zod.number(),
   clientId: zod.number(),
   term: zod.string(),
-  type: zod.enum(["keyword", "phrase", "brand", "product", "person"]),
+  type: zod.enum([
+    "keyword",
+    "phrase",
+    "brand",
+    "product",
+    "person",
+    "competitor",
+    "industry_news",
+  ]),
   isActive: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
@@ -162,6 +194,17 @@ export const listMentionsQueryOffsetDefault = 0;
 export const ListMentionsQueryParams = zod.object({
   sentiment: zod.enum(["positive", "neutral", "negative"]).optional(),
   search: zod.coerce.string().optional(),
+  trackerType: zod
+    .enum([
+      "keyword",
+      "phrase",
+      "brand",
+      "product",
+      "person",
+      "competitor",
+      "industry_news",
+    ])
+    .optional(),
   limit: zod.coerce.number().default(listMentionsQueryLimitDefault),
   offset: zod.coerce.number().default(listMentionsQueryOffsetDefault),
 });

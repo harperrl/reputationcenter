@@ -19,7 +19,7 @@ import { ArrowLeft, Plus, Trash2, Tags } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
-const TRACKER_TYPES = ["keyword", "phrase", "brand", "product", "person"] as const;
+const TRACKER_TYPES = ["keyword", "phrase", "brand", "product", "person", "competitor", "industry_news"] as const;
 
 const TYPE_COLORS: Record<string, string> = {
   keyword: "bg-blue-100 text-blue-800 border-blue-200",
@@ -27,6 +27,28 @@ const TYPE_COLORS: Record<string, string> = {
   brand: "bg-green-100 text-green-800 border-green-200",
   product: "bg-orange-100 text-orange-800 border-orange-200",
   person: "bg-pink-100 text-pink-800 border-pink-200",
+  competitor: "bg-red-100 text-red-800 border-red-200",
+  industry_news: "bg-teal-100 text-teal-800 border-teal-200",
+};
+
+const TYPE_LABELS: Record<string, string> = {
+  keyword: "Keyword",
+  phrase: "Phrase",
+  brand: "Brand",
+  product: "Product",
+  person: "Person",
+  competitor: "Competitor",
+  industry_news: "Industry News",
+};
+
+const TYPE_DESCRIPTIONS: Record<string, string> = {
+  keyword: "A single word to monitor",
+  phrase: "A multi-word expression to track",
+  brand: "Your client's brand name",
+  product: "A specific product or service name",
+  person: "An individual's name (CEO, spokesperson…)",
+  competitor: "A competing brand or company to watch",
+  industry_news: "An industry topic, trend, or sector to follow",
 };
 
 function AddTrackerDialog({ clientId }: { clientId: number }) {
@@ -72,12 +94,15 @@ function AddTrackerDialog({ clientId }: { clientId: number }) {
                   key={t}
                   type="button"
                   onClick={() => setType(t)}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-all capitalize ${type === t ? "ring-2 ring-primary ring-offset-1 " + TYPE_COLORS[t] : "border-border text-muted-foreground hover:bg-secondary"}`}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${type === t ? "ring-2 ring-primary ring-offset-1 " + TYPE_COLORS[t] : "border-border text-muted-foreground hover:bg-secondary"}`}
                 >
-                  {t}
+                  {TYPE_LABELS[t]}
                 </button>
               ))}
             </div>
+            {type && (
+              <p className="text-xs text-muted-foreground mt-1">{TYPE_DESCRIPTIONS[type]}</p>
+            )}
           </div>
           <Button
             className="w-full"
@@ -154,7 +179,7 @@ export default function TrackersPage() {
               </div>
               <h3 className="font-semibold text-lg mb-1">No trackers yet</h3>
               <p className="text-muted-foreground text-sm mb-6 max-w-xs">
-                Add keywords, phrases, brand names, or products to track how they appear in media coverage.
+                Add keywords, brand names, competitors, or industry topics to track how they appear in coverage.
               </p>
               <AddTrackerDialog clientId={clientId} />
             </CardContent>
@@ -179,7 +204,7 @@ export default function TrackersPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className="font-medium text-sm">{tracker.term}</p>
-                            <Badge className={`text-xs capitalize ${TYPE_COLORS[tracker.type]}`}>{tracker.type}</Badge>
+                            <Badge className={`text-xs ${TYPE_COLORS[tracker.type]}`}>{TYPE_LABELS[tracker.type] ?? tracker.type}</Badge>
                           </div>
                           <p className="text-xs text-muted-foreground mt-0.5">
                             Added {tracker.createdAt ? format(new Date(tracker.createdAt), "MMM d, yyyy") : ""}
@@ -218,7 +243,7 @@ export default function TrackersPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <p className="font-medium text-sm">{tracker.term}</p>
-                            <Badge variant="outline" className="text-xs capitalize">{tracker.type}</Badge>
+                            <Badge variant="outline" className="text-xs">{TYPE_LABELS[tracker.type] ?? tracker.type}</Badge>
                           </div>
                         </div>
                         <Button

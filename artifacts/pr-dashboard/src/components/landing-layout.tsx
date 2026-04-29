@@ -13,10 +13,10 @@ export function LandingLayout({ children }: { children: React.ReactNode }) {
           </Link>
           <nav className="flex items-center gap-4">
             <Link href="/sign-in" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Log in
+              Sign In
             </Link>
             <Link href="/sign-up">
-              <Button>Get Started</Button>
+              <Button>Get Access</Button>
             </Link>
           </nav>
         </div>
@@ -34,7 +34,7 @@ export function LandingLayout({ children }: { children: React.ReactNode }) {
               <span>MediaCenter</span>
             </div>
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} MediaCenter PR Intelligence. All rights reserved.
+              A client portal by <span className="font-semibold text-foreground">Blue Bridge PR</span> &mdash; © {new Date().getFullYear()} All rights reserved.
             </p>
           </div>
         </div>
